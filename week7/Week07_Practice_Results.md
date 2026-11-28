@@ -29,6 +29,8 @@ All results below come from real runs against `rabbitmq:4-management` in Docker.
 
 ## Part E: Event flow
 
+Rendered diagram: [event-flow-diagram.pdf](event-flow-diagram.pdf) (source: [event-flow.mmd](event-flow.mmd))
+
 ```mermaid
 flowchart LR
     Ordering[Ordering module]
