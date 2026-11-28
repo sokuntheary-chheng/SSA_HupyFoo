@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { RestaurantsController } from './restaurants.controller.js';
-import { OrdersController } from './orders.controller.js';
 import { AuthController } from './auth.controller.js';
+import { CatalogModule } from './catalog/catalog.module.js';
+import { OrderingModule } from './ordering/ordering.module.js';
 
-@Module({ controllers: [RestaurantsController, OrdersController, AuthController] })
+@Module({ imports: [CatalogModule, OrderingModule], controllers: [AuthController] })
 export class AppModule { }
