@@ -1,0 +1,31 @@
+flowchart LR
+    Ordering["Ordering module"]
+    Payment["Payment module"]
+    Kitchen["Kitchen module"]
+    Delivery["Delivery module"]
+    Notif["Notification module"]
+
+    X1(("orders exchange"))
+    X2(("payments exchange"))
+    X3(("kitchen exchange"))
+    X4(("delivery exchange"))
+
+    Ordering -->|OrderPlaced| X1
+    X1 -->|OrderPlaced| Payment
+    X1 -->|OrderPlaced| Notif
+
+    Payment -->|PaymentAuthorised| X2
+    X2 -->|PaymentAuthorised| Kitchen
+    X2 -->|PaymentAuthorised| Ordering
+
+    Kitchen -->|OrderAccepted| X3
+    X3 -->|OrderAccepted| Delivery
+    X3 -->|OrderAccepted| Ordering
+    X3 -->|OrderAccepted| Notif
+
+    Delivery -->|RiderAssigned| X4
+    Delivery -->|OrderDelivered| X4
+    X4 -->|RiderAssigned| Ordering
+    X4 -->|RiderAssigned| Notif
+    X4 -->|OrderDelivered| Ordering
+    X4 -->|OrderDelivered| Notif
