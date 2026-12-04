@@ -1,0 +1,20 @@
+services:
+  rabbit:
+    image: rabbitmq:4-management
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 5s
+      retries: 20
+  api:
+    build: ./foodhub-api
+    environment:
+      RABBIT_URL: amqp://rabbit
+    depends_on:
+      rabbit: { condition: service_healthy }
+    deploy:
+      replicas: 3
+  lb:
+    image: nginx:1.27
+    volumes: ['./nginx.conf:/etc/nginx/nginx.conf:ro']
+    ports: ['8080:80']
+    depends_on: [api]
