@@ -1,0 +1,12 @@
+events {}
+http {
+  upstream api_pool {
+    # least_conn;   # try this in step 4
+    ip_hash;
+    server api:3000;
+  }
+  server {
+    listen 80;
+    location / { proxy_pass http://api_pool; }
+  }
+}
