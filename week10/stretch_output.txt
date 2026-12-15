@@ -1,0 +1,20 @@
+### DATABASE_URL=postgres://postgres:foodhub@localhost:5440/postgres (port 5440 because 5432 was not usable on this laptop)
+### start API
+### POST /v1/orders
+{"id":"477782f2-a54c-4fbb-900b-0cd9a90a32da","restaurantId":2,"items":["lok lak"],"status":"PLACED"}
+### GET before restart
+{"id":"477782f2-a54c-4fbb-900b-0cd9a90a32da","restaurantId":2,"items":["lok lak"],"status":"PLACED"} [HTTP 200]
+### stop API
+SUCCESS: The process with PID 12304 has been terminated.
+API down: curl exit/http=000
+### start new API process
+### GET after restart
+{"id":"477782f2-a54c-4fbb-900b-0cd9a90a32da","restaurantId":2,"items":["lok lak"],"status":"PLACED"} [HTTP 200]
+### PATCH status then GET
+{"id":"477782f2-a54c-4fbb-900b-0cd9a90a32da","restaurantId":2,"items":["lok lak"],"status":"COOKING"}
+### row in PostgreSQL
+                  id                  | restaurant_id |    items    | status  
+--------------------------------------+---------------+-------------+---------
+ 477782f2-a54c-4fbb-900b-0cd9a90a32da |             2 | ["lok lak"] | COOKING
+(1 row)
+

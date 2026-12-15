@@ -1,0 +1,55 @@
+
+===== 2b. REPEATABLE READ: S2 gets the error, then ROLLBACK and RETRY the whole transaction =====
+[S1] > BEGIN ISOLATION LEVEL REPEATABLE READ;
+[S2] > BEGIN ISOLATION LEVEL REPEATABLE READ;
+[S1] > SELECT total_cents FROM orders WHERE id = 1;
+[S1]  total_cents
+[S1] -------------
+[S1]         1000
+[S1] (1 row)
+[S2] > SELECT total_cents FROM orders WHERE id = 1;
+[S2]  total_cents
+[S2] -------------
+[S2]         1000
+[S2] (1 row)
+[S1] > UPDATE orders SET total_cents = total_cents + 100 WHERE id = 1;
+[S1] > COMMIT;
+[S2] > UPDATE orders SET total_cents = 1000 + 50 WHERE id = 1;
+[S2] ERROR:  could not serialize access due to concurrent update
+[S2] > ROLLBACK;  -- app must roll back and retry
+[S2] > BEGIN ISOLATION LEVEL REPEATABLE READ;
+[S2] > SELECT total_cents FROM orders WHERE id = 1;
+[S2]  total_cents
+[S2] -------------
+[S2]         1100
+[S2] (1 row)
+[S2] > UPDATE orders SET total_cents = 1100 + 50 WHERE id = 1;  -- recomputed from the new value 1100
+[S2] > COMMIT;
+[S2] > SELECT total_cents AS final_value FROM orders WHERE id = 1;
+[S2]  final_value
+[S2] -------------
+[S2]         1150
+[S2] (1 row)
+
+===== 3. READ COMMITTED + SELECT ... FOR UPDATE (S2 uses the value it read after waiting) =====
+[S1] > BEGIN;
+[S2] > BEGIN;
+[S1] > SELECT total_cents FROM orders WHERE id = 1 FOR UPDATE;
+[S1]  total_cents
+[S1] -------------
+[S1]         1000
+[S1] (1 row)
+[S2] > SELECT total_cents FROM orders WHERE id = 1 FOR UPDATE;  -- blocks here
+[S1] > UPDATE orders SET total_cents = total_cents + 100 WHERE id = 1;
+[S1] > COMMIT;  -- releases the lock
+[S2]  total_cents
+[S2] -------------
+[S2]         1100
+[S2] (1 row)
+[S2] > UPDATE orders SET total_cents = 1100 + 50 WHERE id = 1;  -- 1100 is what S2 read after the wait
+[S2] > COMMIT;
+[S2] > SELECT total_cents AS final_value FROM orders WHERE id = 1;
+[S2]  final_value
+[S2] -------------
+[S2]         1150
+[S2] (1 row)

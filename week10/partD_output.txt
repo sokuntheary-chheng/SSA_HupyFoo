@@ -1,0 +1,98 @@
+
+===== 1. READ COMMITTED (default) =====
+[S1] > UPDATE orders SET total_cents=1000 WHERE id=1;
+[S1] > BEGIN;
+[S2] > BEGIN;
+[S1] > SELECT total_cents FROM orders WHERE id = 1;
+[S1]  total_cents
+[S1] -------------
+[S1]         1000
+[S1] (1 row)
+[S2] > SELECT total_cents FROM orders WHERE id = 1;
+[S2]  total_cents
+[S2] -------------
+[S2]         1000
+[S2] (1 row)
+[S1] > UPDATE orders SET total_cents = total_cents + 100 WHERE id = 1;
+[S1] > COMMIT;
+[S2] > UPDATE orders SET total_cents = 1000 + 50 WHERE id = 1;  -- value computed from earlier read (1000)
+[S2] > COMMIT;
+[S2] > SELECT total_cents AS final_value FROM orders WHERE id = 1;
+[S2]  final_value
+[S2] -------------
+[S2]         1050
+[S2] (1 row)
+
+===== 2. REPEATABLE READ =====
+[S1] > UPDATE orders SET total_cents=1000 WHERE id=1;
+[S1] > BEGIN ISOLATION LEVEL REPEATABLE READ;
+[S2] > BEGIN ISOLATION LEVEL REPEATABLE READ;
+[S1] > SELECT total_cents FROM orders WHERE id = 1;
+[S1]  total_cents
+[S1] -------------
+[S1]         1000
+[S1] (1 row)
+[S2] > SELECT total_cents FROM orders WHERE id = 1;
+[S2]  total_cents
+[S2] -------------
+[S2]         1000
+[S2] (1 row)
+[S1] > UPDATE orders SET total_cents = total_cents + 100 WHERE id = 1;
+[S1] > COMMIT;
+[S2] > UPDATE orders SET total_cents = 1000 + 50 WHERE id = 1;  -- value computed from earlier read (1000)
+[S2] ERROR:  could not serialize access due to concurrent update
+[S2] > COMMIT;
+[S2] > SELECT total_cents AS final_value FROM orders WHERE id = 1;
+[S2]  final_value
+[S2] -------------
+[S2]         1100
+[S2] (1 row)
+
+===== 2b. REPEATABLE READ, after the error: ROLLBACK and retry =====
+[S1] > UPDATE orders SET total_cents=1000 WHERE id=1;
+[S1] > BEGIN ISOLATION LEVEL REPEATABLE READ;
+[S2] > BEGIN ISOLATION LEVEL REPEATABLE READ;
+[S1] > SELECT total_cents FROM orders WHERE id = 1;
+[S1]  total_cents
+[S1] -------------
+[S1]         1000
+[S1] (1 row)
+[S2] > SELECT total_cents FROM orders WHERE id = 1;
+[S2]  total_cents
+[S2] -------------
+[S2]         1000
+[S2] (1 row)
+[S1] > UPDATE orders SET total_cents = total_cents + 100 WHERE id = 1;
+[S1] > COMMIT;
+[S2] > UPDATE orders SET total_cents = 1000 + 50 WHERE id = 1;  -- value computed from earlier read (1000)
+[S2] ERROR:  could not serialize access due to concurrent update
+[S2] > COMMIT;
+[S2] > SELECT total_cents AS final_value FROM orders WHERE id = 1;
+[S2]  final_value
+[S2] -------------
+[S2]         1100
+[S2] (1 row)
+
+===== 3. READ COMMITTED + SELECT ... FOR UPDATE =====
+[S1] > UPDATE orders SET total_cents=1000 WHERE id=1;
+[S1] > BEGIN;
+[S2] > BEGIN;
+[S1] > SELECT total_cents FROM orders WHERE id = 1 FOR UPDATE;
+[S1]  total_cents
+[S1] -------------
+[S1]         1000
+[S1] (1 row)
+[S2] > SELECT total_cents FROM orders WHERE id = 1 FOR UPDATE;
+[S1] > UPDATE orders SET total_cents = total_cents + 100 WHERE id = 1;
+[S1] > COMMIT;
+[S2]  total_cents
+[S2] -------------
+[S2]         1100
+[S2] (1 row)
+[S2] > UPDATE orders SET total_cents = 1000 + 50 WHERE id = 1;  -- value computed from earlier read (1000)
+[S2] > COMMIT;
+[S2] > SELECT total_cents AS final_value FROM orders WHERE id = 1;
+[S2]  final_value
+[S2] -------------
+[S2]         1050
+[S2] (1 row)
