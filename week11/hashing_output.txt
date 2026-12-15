@@ -1,0 +1,4 @@
+modulo 4 -> 5 shards, keys moved: 80178
+ring   4 -> 5 shards, keys moved: 17011
+keys per shard, 100 vnodes: { s1: 25086, s2: 23793, s3: 26544, s4: 24577 }
+keys per shard,   1 vnode : { s1: 29433, s2: 26985, s3: 26305, s4: 17277 }
