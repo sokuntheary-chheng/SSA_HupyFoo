@@ -1,0 +1,90 @@
+ Container week11-primary-1 Created 
+ Container week11-replica-1 Starting 
+ Container week11-primary-1 Starting 
+ Container week11-replica-1 Started 
+ Container week11-primary-1 Started 
+### 1 write primary / read replica
+OK
+amok
+### 2 write to replica
+READONLY You can't write against a read only replica.
+
+### 3 INFO replication (replica)
+# Replication
+role:slave
+master_host:primary
+master_port:6379
+master_link_status:up
+master_last_io_seconds_ago:1
+master_sync_in_progress:0
+slave_read_repl_offset:72
+slave_repl_offset:72
+slave_priority:100
+slave_read_only:1
+replica_announced:1
+connected_slaves:0
+master_failover_state:no-failover
+master_replid:f05dc721194b4cd0b88c441e1b404e4996c6c5f3
+master_replid2:0000000000000000000000000000000000000000
+master_repl_offset:72
+second_repl_offset:-1
+repl_backlog_active:1
+repl_backlog_size:1048576
+repl_backlog_first_byte_offset:15
+repl_backlog_histlen:58
+### 3b INFO replication (primary)
+# Replication
+role:master
+connected_slaves:1
+slave0:ip=172.27.0.2,port=6379,state=online,offset=72,lag=0
+master_failover_state:no-failover
+master_replid:f05dc721194b4cd0b88c441e1b404e4996c6c5f3
+master_replid2:0000000000000000000000000000000000000000
+master_repl_offset:72
+second_repl_offset:-1
+repl_backlog_active:1
+repl_backlog_size:1048576
+repl_backlog_first_byte_offset:1
+repl_backlog_histlen:72
+### 4 stop primary
+ Container week11-primary-1 Stopping 
+ Container week11-primary-1 Stopped 
+-- read on replica
+amok
+-- write on replica
+READONLY You can't write against a read only replica.
+
+-- INFO replication after primary down
+# Replication
+role:slave
+master_host:primary
+master_port:6379
+master_link_status:down
+master_last_io_seconds_ago:-1
+master_sync_in_progress:0
+slave_read_repl_offset:72
+slave_repl_offset:72
+master_link_down_since_seconds:5
+slave_priority:100
+slave_read_only:1
+-- promote
+OK
+-- write after promote
+OK
+num pang
+-- old primary comes back
+ Container week11-primary-1 Started 
+primary menu:1 =
+amok
+# Replication
+role:master
+connected_slaves:0
+master_failover_state:no-failover
+master_replid:7ed499d3f33dce01002ba19f6c224ab01fbf25e8
+replica menu:1 =
+num pang
+OK
+after write to old primary -> primary:
+written-on-old-primary
+replica:
+num pang

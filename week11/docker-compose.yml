@@ -1,0 +1,8 @@
+services:
+  primary:
+    image: redis:7
+    ports: ["6379:6379"]
+  replica:
+    image: redis:7
+    command: redis-server --replicaof primary 6379
+    ports: ["6380:6379"]
