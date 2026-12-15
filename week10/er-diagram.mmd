@@ -1,0 +1,58 @@
+erDiagram
+    customers ||--o{ orders : places
+    restaurants ||--o{ menu_items : offers
+    restaurants ||--o{ orders : receives
+    orders ||--|{ order_items : contains
+    menu_items ||--o{ order_items : "ordered as"
+    orders ||--o| deliveries : "delivered by"
+    riders ||--o{ deliveries : performs
+
+    customers {
+        bigint id PK
+        text name
+        text phone "UNIQUE, filter: login lookup"
+        timestamptz created_at
+    }
+    restaurants {
+        int id PK
+        text name "filter: search"
+        text area "filter: browse by area"
+        boolean is_open "filter"
+    }
+    menu_items {
+        bigint id PK
+        int restaurant_id FK "filter: list a menu"
+        text name
+        int price_cents
+        boolean is_available "filter"
+    }
+    orders {
+        bigint id PK
+        int customer_id FK "filter: order history"
+        int restaurant_id FK "filter: dashboard"
+        text status "filter: active orders"
+        int total_cents
+        timestamptz created_at "filter and sort"
+    }
+    order_items {
+        bigint id PK
+        bigint order_id FK "filter: load an order"
+        bigint menu_item_id FK
+        text item_name "DENORMALISED copy of menu_items.name"
+        int unit_price_cents "DENORMALISED copy of menu_items.price_cents"
+        int quantity
+    }
+    riders {
+        int id PK
+        text name
+        text phone
+        text status "filter: free riders"
+    }
+    deliveries {
+        bigint id PK
+        bigint order_id FK "UNIQUE, one delivery per order"
+        int rider_id FK "filter: rider's current job"
+        text status
+        timestamptz assigned_at
+        timestamptz delivered_at
+    }
