@@ -1,0 +1,12 @@
+## Without the fix
+GET  before:           [{"item":"dish-0","priceCents":300}
+PUT  dish-0 -> 999:    {"ok":true}
+GET  right after PUT:  [{"item":"dish-0","priceCents":300}
+TTL  menu:1 (s):       60
+new price seen after about 61 more s:  [{"item":"dish-0","priceCents":999}
+
+## With redis.del in update()
+GET  before:           [{"item":"dish-0","priceCents":300}
+PUT  dish-0 -> 999:    {"ok":true}
+GET  right after PUT:  [{"item":"dish-0","priceCents":999}
+TTL  menu:1 (s):       59
