@@ -1,4 +1,6 @@
 services:
+  cache:
+    image: redis:7
   rabbit:
     image: rabbitmq:4-management
     healthcheck:
@@ -9,8 +11,10 @@ services:
     build: ./foodhub-api
     environment:
       RABBIT_URL: amqp://rabbit
+      REDIS_URL: redis://cache:6379
     depends_on:
       rabbit: { condition: service_healthy }
+      cache: { condition: service_started }
     deploy:
       replicas: 3
   lb:
